@@ -1,5 +1,5 @@
 """Telegram channel join-request manager. Python 3.9+, stdlib only."""
-import csv, hashlib, io, json, logging, os, queue, re, socket, sqlite3, threading, time, uuid, zlib
+import csv, hashlib, io, json, logging, os, queue, re, socket, sqlite3, sys, threading, time, uuid, zlib
 import urllib.error, urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -8,8 +8,8 @@ import old_requests
 import tg_login
 
 # ===================== এখানে বসান =====================
-BOT_TOKEN = ""   # যেমন "9214812858:AAFjc4OsMVP2MkOXwOeB6p8wjbu5XKfAGFI"
-OWNER_ID = ""    # যেমন "9044886736" (শুধু সংখ্যা)
+BOT_TOKEN = "9214812858:AAFjc4OsMVP2MkOXwOeB6p8wjbu5XKfAGFI"   # যেমন "123456789:AAH..."
+OWNER_ID = "9044886736"    # যেমন "987654321" (শুধু সংখ্যা)
 # নিচেরটি বদলাবেন না (ব্যাকআপ খুলতে লাগে)
 SECRET_KEY = "d0f7418010ec2cce1cbabf8dff768eed38b8225510eef833f569abe76eee8907"
 # ======================================================
@@ -1177,6 +1177,13 @@ def setup(path=".env", force=False):
                 old[key] = value
                 return
             print("সঠিক হয়নি, আবার দিন।")
+    if not (sys.stdin and sys.stdin.isatty()) and os.getenv("PORT"):  # hosted: nobody can type
+        token, owner = old["BOT_TOKEN"], old["OWNER_ID"]
+        print("❌ সেটিং অসম্পূর্ণ (নতুন bot.py চলছে)")
+        print("BOT_TOKEN:", "আছে" if token else "ফাঁকা")
+        print("OWNER_ID:", "আছে" if owner.isdigit() else ("সংখ্যা নয়" if owner else "ফাঁকা"))
+        print("bot.py-র উপরে মান বসিয়ে Commit করুন, তারপর Deploy latest commit দিন।")
+        raise SystemExit(2)
     try:
         ask("BOT_TOKEN", "বট টোকেন (BotFather থেকে)", lambda v: ":" in v and " " not in v)
         ask("OWNER_ID", "আপনার Telegram আইডি (শুধু সংখ্যা)", str.isdigit)
@@ -1193,6 +1200,7 @@ def setup(path=".env", force=False):
 def main():
     os.chdir(os.path.dirname(os.path.abspath(__file__)))
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    print("bot.py সংস্করণ: FINAL-29", flush=True)
     load_settings()
     setup()
     if os.getenv("PORT"):  # hosted (Render)
