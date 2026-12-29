@@ -7,6 +7,13 @@ import backup
 import old_requests
 import tg_login
 
+# ===================== এখানে বসান =====================
+BOT_TOKEN = ""   # যেমন "9214812858:AAFjc4OsMVP2MkOXwOeB6p8wjbu5XKfAGFI"
+OWNER_ID = ""    # যেমন "9044886736" (শুধু সংখ্যা)
+# নিচেরটি বদলাবেন না (ব্যাকআপ খুলতে লাগে)
+SECRET_KEY = "d0f7418010ec2cce1cbabf8dff768eed38b8225510eef833f569abe76eee8907"
+# ======================================================
+
 log = logging.getLogger("bot")
 
 HELP = """❓ হেল্প
@@ -1146,13 +1153,13 @@ def health_server(port):
 
 
 def load_settings():
-    """Values written in settings.py are used when the host has no environment variables."""
+    """Order: host environment, then settings.py, then the values at the top of this file."""
     try:
         import settings
     except ImportError:
-        return
+        settings = None
     for key in ("BOT_TOKEN", "OWNER_ID", "SECRET_KEY"):
-        value = str(getattr(settings, key, "")).strip()
+        value = str(getattr(settings, key, "")).strip() or str(globals()[key]).strip()
         if value and not os.environ.get(key):
             os.environ[key] = value
 
